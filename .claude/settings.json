@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Workflow(ds-audit-run)",
+      "Edit(/runs/**)",
+      "WebSearch",
+      "WebFetch(domain:www.w3.org)",
+      "WebFetch(domain:react-spectrum.adobe.com)",
+      "WebFetch(domain:www.radix-ui.com)",
+      "WebFetch(domain:reka-ui.com)",
+      "WebFetch(domain:ark-ui.com)",
+      "WebFetch(domain:headlessui.com)",
+      "WebFetch(domain:ariakit.org)",
+      "WebFetch(domain:base-ui.com)",
+      "WebFetch(domain:www.npmjs.com)",
+      "WebFetch(domain:github.com)"
+    ]
+  },
+  "env": {
+    "CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS": "16"
+  }
+}

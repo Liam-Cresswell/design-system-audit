@@ -1,0 +1,452 @@
+<title>Design system audit</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* Layout: a reading column of findings beside a sticky contents rail, the summary first; one column on a phone. */
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --fg: #171a21;
+  --muted: #5a6170;
+  --line: #dfe3ea;
+  --accent: #2847c4;
+  --accent-soft: #e8ecfb;
+  --met: #1d6b45;        --met-bg: #e4f2ea;
+  --attn: #8a5300;       --attn-bg: #fbefd9;
+  --none: #a12a22;       --none-bg: #fbe6e3;
+  --cant: #4d5463;       --cant-bg: #eceef2;
+  --font-body: "IBM Plex Sans", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --step-0: 0.8125rem;
+  --step-1: 0.9375rem;
+  --step-2: 1.0625rem;
+  --step-3: 1.3125rem;
+  --step-4: 1.75rem;
+  --step-5: 2.25rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111318; --surface: #181b22; --fg: #e6e8ee; --muted: #9aa1ae; --line: #2b303b;
+    --accent: #93a8ff; --accent-soft: #1f2640;
+    --met: #6fd39f; --met-bg: #123222;
+    --attn: #f3b660; --attn-bg: #36280f;
+    --none: #ff8f84; --none-bg: #3a1714;
+    --cant: #b3b9c4; --cant-bg: #262a33;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111318; --surface: #181b22; --fg: #e6e8ee; --muted: #9aa1ae; --line: #2b303b;
+  --accent: #93a8ff; --accent-soft: #1f2640;
+  --met: #6fd39f; --met-bg: #123222;
+  --attn: #f3b660; --attn-bg: #36280f;
+  --none: #ff8f84; --none-bg: #3a1714;
+  --cant: #b3b9c4; --cant-bg: #262a33;
+  color-scheme: dark;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: var(--step-1);
+  line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 4rem;
+}
+h1, h2, h3, h4 { text-wrap: balance; line-height: 1.25; margin: 0; }
+p { margin: 0; }
+a { color: var(--accent); }
+a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+code { font-family: var(--font-mono); font-size: 0.9em; background: var(--accent-soft); border-radius: 3px; padding: 0.05em 0.3em; overflow-wrap: anywhere; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.label { font-size: var(--step-0); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+
+.page { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 2.5rem; }
+
+/* The header */
+.masthead { padding-block: 2.5rem 0.5rem; display: flex; flex-direction: column; gap: 1rem; border-bottom: 1px solid var(--line); padding-bottom: 1.75rem; }
+.masthead h1 { font-size: var(--step-5); font-weight: 600; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.masthead .kicker { font-size: var(--step-2); color: var(--muted); }
+.facts-row { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; margin: 0; }
+.facts-row div { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
+.facts-row dt { font-size: var(--step-0); color: var(--muted); }
+.facts-row dd { margin: 0; font-family: var(--font-mono); font-size: var(--step-0); overflow-wrap: anywhere; }
+
+/* Contents rail and reading column */
+.body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
+@media (min-width: 1000px) {
+  .body { grid-template-columns: 15rem minmax(0, 1fr); align-items: start; }
+  .toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 1.5rem); max-height: calc(100vh - 3rem); overflow-y: auto; }
+}
+.toc { display: flex; flex-direction: column; gap: 1rem; font-size: var(--step-0); }
+.toc nav { display: flex; flex-direction: column; gap: 1rem; }
+.toc h2 { font-size: var(--step-0); }
+.toc ul { list-style: none; margin: 0.35rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.3rem; }
+.toc a { color: var(--fg); text-decoration: none; display: grid; grid-template-columns: 1.6rem minmax(0, 1fr); gap: 0.25rem; }
+.toc a:hover .t { text-decoration: underline; }
+.toc .r { display: block; color: var(--muted); }
+.toc .area-link { font-weight: 600; display: block; }
+@media (max-width: 999px) {
+  .toc { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 1rem 1.1rem; }
+}
+.column { display: flex; flex-direction: column; gap: 3rem; min-width: 0; }
+
+/* Result chips: the words say the result; the colour only repeats it. */
+.chip { display: inline-flex; align-items: center; gap: 0.4em; font-size: var(--step-0); font-weight: 600; line-height: 1; padding: 0.35em 0.6em; border-radius: 999px; white-space: nowrap; border: 1px solid transparent; }
+.chip::before { content: ""; width: 0.55em; height: 0.55em; border-radius: 2px; background: currentColor; }
+.chip.met { color: var(--met); background: var(--met-bg); }
+.chip.attn { color: var(--attn); background: var(--attn-bg); }
+.chip.none { color: var(--none); background: var(--none-bg); }
+.chip.cant { color: var(--cant); background: var(--cant-bg); }
+.chip.na, .chip.unrun { color: var(--muted); background: transparent; border-color: var(--line); }
+.chip.na::before, .chip.unrun::before { background: transparent; border: 1px solid currentColor; }
+
+/* Summary */
+.summary { display: flex; flex-direction: column; gap: 2rem; }
+.summary h2, .about h2, .area-head h2 { font-size: var(--step-4); font-weight: 600; }
+.tally-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: var(--step-1); }
+th, td { text-align: left; vertical-align: top; padding: 0.55rem 0.75rem; border-bottom: 1px solid var(--line); }
+th { font-size: var(--step-0); font-weight: 600; color: var(--muted); }
+td.n, th.n { text-align: right; white-space: nowrap; }
+td.n { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+@media (max-width: 600px) { th, td { padding: 0.5rem 0.45rem; } .point { padding: 1.1rem; } }
+tfoot td { font-weight: 600; border-bottom: none; }
+.zero { color: var(--muted); }
+.first { display: flex; flex-direction: column; gap: 0.75rem; }
+.first ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.75rem; }
+.first li a { display: flex; flex-direction: column; gap: 0.4rem; padding: 1rem 1.1rem; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--fg); text-decoration: none; }
+.first li a:hover { border-color: var(--accent); }
+.first .top { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
+.first .ttl { font-weight: 600; }
+.first .meta { font-size: var(--step-0); color: var(--muted); }
+.unrun-list { margin: 0; padding-left: 1.2rem; }
+
+/* About and area openings */
+.about, .area-head { display: flex; flex-direction: column; gap: 0.9rem; max-width: 68ch; }
+.area-head .what { font-size: var(--step-2); color: var(--muted); }
+.area { display: flex; flex-direction: column; gap: 2rem; }
+
+/* Points */
+.point { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 1.5rem; display: flex; flex-direction: column; gap: 1.25rem; scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 1rem); }
+.point-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem 0.75rem; }
+.point-head .num { font-family: var(--font-mono); color: var(--muted); font-size: var(--step-2); }
+.point-head h3 { font-size: var(--step-3); font-weight: 600; flex: 1 1 18rem; min-width: 0; }
+.found { font-size: var(--step-2); max-width: 68ch; }
+.block { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; }
+.block .table-wrap { overflow-x: auto; }
+.block td:first-child { font-weight: 500; }
+.yes { color: var(--met); font-weight: 600; }
+.no { color: var(--none); font-weight: 600; }
+.factlist { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.35rem; max-width: 72ch; }
+.rec { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 0.8rem 1rem; border-radius: 0 6px 6px 0; display: flex; flex-direction: column; gap: 0.3rem; max-width: 72ch; }
+.explain { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1.25rem; padding-top: 1.1rem; border-top: 1px solid var(--line); }
+.explain div { display: flex; flex-direction: column; gap: 0.4rem; min-width: 0; color: var(--muted); }
+.explain p + p, .explain p + ul, .explain ul + p { margin-top: 0.5rem; }
+.explain ul { margin: 0; padding-left: 1.1rem; }
+.disagreed { font-size: var(--step-0); color: var(--muted); max-width: 72ch; }
+details { border-top: 1px solid var(--line); padding-top: 0.9rem; }
+summary { cursor: pointer; font-weight: 500; color: var(--muted); }
+.paths { display: flex; flex-direction: column; gap: 0.9rem; margin-top: 0.9rem; font-size: var(--step-0); }
+.paths h4 { font-size: var(--step-0); font-weight: 600; }
+.paths ul { margin: 0.3rem 0 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 0.2rem; }
+.paths li { font-family: var(--font-mono); overflow-wrap: anywhere; }
+
+/* The profile */
+.profile { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 1.25rem 1.5rem; }
+.profile summary { font-size: var(--step-2); color: var(--fg); font-weight: 600; }
+.profile .md { margin-top: 1rem; max-width: 72ch; display: flex; flex-direction: column; gap: 0.75rem; overflow-x: auto; }
+.profile .md h1 { font-size: var(--step-3); }
+.profile .md h2 { font-size: var(--step-2); margin-top: 0.75rem; }
+.profile .md ul { margin: 0; padding-left: 1.2rem; }
+.profile details { border-top: none; padding-top: 0; }
+
+.empty { color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+
+<div class="page">
+  <header class="masthead" id="masthead">
+    <p class="label">Design system audit</p>
+    <h1 id="system-name">Design system audit</h1>
+    <p class="kicker">What a coding assistant finds in this design system, point by point.</p>
+    <dl class="facts-row" id="run-facts"></dl>
+  </header>
+  <div class="body">
+    <aside class="toc" id="toc" aria-label="Contents"></aside>
+    <main class="column" id="report">
+      <p class="empty">The report is loading.</p>
+    </main>
+  </div>
+</div>
+
+<!-- DATA -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/15.0.12/marked.min.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  /* The fixed words: the story and each area's page, as in report-words.md. */
+  const ABOUT = [
+    "More and more of a product is built by coding assistants: AI tools, such as Claude Code, that write the code a person asks for. They build with whatever they find. When a design system gives them one clear way to do each thing, the screens they build match. When it gives them three ways, they pick one, and each screen drifts a little from the last.",
+    "This audit comes from Subplane, a tool for building and keeping a coded design system with coding assistants doing most of the work. We started by writing guidelines and asking the assistants to follow them. They followed them most of the time. They forgot one, or met a case nobody had written down, and the system slowly lost its shape.",
+    "What worked was turning each guideline into a rule: one subject, a plain standard for what good looks like, and a check that holds every change to it. The rules became the one place that says what the design system should be, for people and assistants alike.",
+    "This audit turns those rules on another design system. It asks 39 questions in seven areas, from where the system lives to how its components are named. For each, it says what it found, why it matters when an assistant does the building, and which things to look at more closely.",
+    "It is opinionated. The rules were written for one system, built one way, and some of your choices will differ for good reasons. Read each result as a question worth asking. Where your way works, keep it."
+  ];
+  const AREAS = [
+    { name: "Infrastructure", what: "Where the design system lives, and what it is built with.",
+      why: "A coding assistant finds a design system by where it sits, installs it before it builds, and writes code like the code around it. One home, one package, one install record and one way to do each thing mean everything it writes fits the rest." },
+    { name: "Documentation", what: "What a coding assistant reads before it builds, and what keeps the system in shape.",
+      why: "An assistant chooses a component by reading the top of its file, and learns what exists from a map of the system. Rules written down tell it the system's way before it starts. Checks catch it when it forgets, whoever made the mistake." },
+    { name: "Foundations", what: "The named colours, sizes, spacing and other values the system is built from, known as tokens.",
+      why: "An assistant reaches for any value it can find. One source of tokens, each named for its job and saying when to use it, means it picks the right one, and a change made once reaches every screen." },
+    { name: "Components", what: "The building blocks placed on a screen, and the settings each one takes.",
+      why: "An assistant learns a component from where it sits, what it is built on and the settings it takes. Families built on shared bases, values taken only from tokens, and one name for each job let it use any component right the first time." },
+    { name: "Accessibility", what: "What the system does for people who use a keyboard or a screen reader, software that reads the screen aloud.",
+      why: "An assistant never sees the screen or reaches for a keyboard, so it gets these right only when the system does them for it: behaviour from a library, a focus ring that always shows, and a name on everything. Some regions have laws on accessibility, such as the European Accessibility Act. Check whether any apply to you." },
+    { name: "Assets", what: "Where the system's icons and pictures live, and how they reach a screen.",
+      why: "An assistant that needs a logo searches for it. One folder, one index and one component for each kind mean it finds one copy and places it the same way every time." },
+    { name: "Code quality", what: "How the design system's code is written.",
+      why: "An assistant copies the code it reads. Code that says each thing once, and leaves the types, the framework and the class helper to do their own jobs, means each new component starts clean." }
+  ];
+  const RESULTS = [
+    { word: "Met", cls: "met" },
+    { word: "Needs attention", cls: "attn" },
+    { word: "Not in place", cls: "none" },
+    { word: "Couldn't check", cls: "cant" },
+    { word: "Doesn't apply", cls: "na" }
+  ];
+  const UNRUN = "Not checked in this run";
+
+  /* Reading the data blocks the build step wrote. Every "<" in them was written as <. */
+  const unescape = (t) => t.replace(/\\u003c/g, "<");
+  const readJson = (el) => { try { return JSON.parse(el.textContent); } catch (e) { return null; } };
+  const run = readJson(document.getElementById("run") || { textContent: "{}" }) || {};
+  const profileEl = document.getElementById("profile");
+  const profileMd = profileEl ? unescape(profileEl.textContent) : "";
+  const points = Array.from(document.querySelectorAll("script.point"))
+    .map((el) => parsePoint(unescape(el.textContent)))
+    .filter((p) => p && Number.isFinite(p.n))
+    .sort((a, b) => a.n - b.n);
+  const answers = new Map();
+  document.querySelectorAll("script.answer").forEach((el) => {
+    const a = readJson(el);
+    if (a && Number.isFinite(a.point)) answers.set(a.point, a);
+  });
+
+  function parsePoint(md) {
+    const m = md.match(/^---\s*\n([\s\S]*?)\n---\s*\n([\s\S]*)$/);
+    if (!m) return null;
+    const meta = {};
+    m[1].split("\n").forEach((line) => {
+      const kv = line.match(/^(\w+):\s*(.*)$/);
+      if (!kv) return;
+      let v = kv[2].trim();
+      if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) v = v.slice(1, -1);
+      meta[kv[1]] = v;
+    });
+    return {
+      n: parseInt(meta.number, 10),
+      title: meta.title || "",
+      area: meta.area || "",
+      kind: meta.kind || "",
+      lookFor: section(m[2], "What we look for"),
+      why: section(m[2], "Why it matters")
+    };
+  }
+  function section(md, heading) {
+    const lines = md.split("\n");
+    const start = lines.findIndex((l) => l.trim() === "### " + heading);
+    if (start < 0) return "";
+    const out = [];
+    for (let i = start + 1; i < lines.length; i++) {
+      if (/^#{2,3} /.test(lines[i])) break;
+      out.push(lines[i]);
+    }
+    return out.join("\n").trim();
+  }
+
+  /* Small helpers. */
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const inline = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+  /* Markdown, with any raw HTML in it shown as text rather than run. */
+  if (window.marked && typeof window.marked.use === "function") {
+    window.marked.use({ renderer: { html: (t) => esc(typeof t === "string" ? t : t.text) } });
+  }
+  function md(text) {
+    if (!text) return "";
+    if (window.marked && typeof window.marked.parse === "function") return window.marked.parse(text);
+    return text.split(/\n{2,}/).map((block) => {
+      const lines = block.split("\n");
+      if (lines.every((l) => /^\s*[-*] /.test(l))) return "<ul>" + lines.map((l) => "<li>" + inline(l.replace(/^\s*[-*] /, "")) + "</li>").join("") + "</ul>";
+      const h = block.match(/^(#{1,4})\s+(.+)$/);
+      if (h && lines.length === 1) return "<h" + (h[1].length + 1) + ">" + inline(h[2]) + "</h" + (h[1].length + 1) + ">";
+      if (/^\s*[-*] /.test(lines[0])) return "<ul>" + block.split(/\n(?=\s*[-*] )/).map((l) => "<li>" + inline(l.replace(/^\s*[-*] /, "").replace(/\n\s*/g, " ")) + "</li>").join("") + "</ul>";
+      return "<p>" + inline(block.replace(/\n/g, " ")) + "</p>";
+    }).join("");
+  }
+  const resultOf = (word) => RESULTS.find((r) => r.word === word);
+  function chip(word) {
+    const r = resultOf(word);
+    return '<span class="chip ' + (r ? r.cls : "unrun") + '">' + esc(word) + "</span>";
+  }
+  const repoRoot = (run.repo || "").replace(/\/$/, "");
+  function rel(path) {
+    const p = String(path || "");
+    if (repoRoot && p.startsWith(repoRoot + "/")) return p.slice(repoRoot.length + 1);
+    return p;
+  }
+  const splitWhere = (w) => (Array.isArray(w) ? w : String(w || "").split(/;\s*/)).map((x) => x.trim()).filter(Boolean);
+  const plural = (n, one, many) => n + " " + (n === 1 ? one : many);
+  const resultFor = (p) => (answers.has(p.n) ? answers.get(p.n).result : UNRUN);
+
+  /* The header. */
+  const heading = (profileMd.match(/^#\s+(.+)$/m) || [])[1] || "";
+  const systemName = heading.replace(/^System profile:\s*/i, "").replace(/`/g, "").trim();
+  if (systemName) {
+    document.getElementById("system-name").textContent = systemName;
+    document.title = "Design system audit: " + systemName;
+  }
+  const folder = run.dsFolder ? (rel(run.dsFolder) || run.dsFolder) : "";
+  const facts = [
+    ["Repository", run.repo],
+    ["Design system's folder", folder],
+    ["Commit", run.commit],
+    ["Date", run.date],
+    ["Audit version", run.auditCommit]
+  ].filter((f) => f[1]);
+  document.getElementById("run-facts").innerHTML = facts.map((f) => "<div><dt>" + esc(f[0]) + "</dt><dd>" + esc(f[1]) + "</dd></div>").join("");
+
+  /* Points by area, in the areas' order. */
+  const byArea = AREAS.map((a) => ({ area: a, points: points.filter((p) => p.area === a.name) })).filter((g) => g.points.length);
+  const out = [];
+
+  /* The summary. */
+  const counted = ["Met", "Needs attention", "Not in place", "Couldn't check", UNRUN];
+  const totals = Object.fromEntries(counted.map((w) => [w, 0]));
+  let notApplicable = 0;
+  const perArea = byArea.map((g) => {
+    const c = Object.fromEntries(counted.map((w) => [w, 0]));
+    g.points.forEach((p) => {
+      const r = resultFor(p);
+      if (r === "Doesn't apply") { notApplicable++; return; }
+      if (c[r] !== undefined) { c[r]++; totals[r]++; }
+    });
+    return { name: g.area.name, c };
+  });
+  const cols = totals[UNRUN] > 0 ? counted : counted.slice(0, 4);
+  const cell = (n) => '<td class="n' + (n ? "" : " zero") + '">' + (n || "–") + "</td>";
+  const tally =
+    '<div class="tally-wrap"><table><thead><tr><th>Area</th>' + cols.map((w) => '<th class="n">' + esc(w) + "</th>").join("") + "</tr></thead><tbody>" +
+    perArea.map((r) => "<tr><td>" + esc(r.name) + "</td>" + cols.map((w) => cell(r.c[w])).join("") + "</tr>").join("") +
+    "</tbody><tfoot><tr><td>All areas</td>" + cols.map((w) => cell(totals[w])).join("") + "</tr></tfoot></table></div>";
+
+  const first = points.filter((p) => ["Needs attention", "Not in place"].includes(resultFor(p)))
+    .sort((a, b) => (resultFor(a) === resultFor(b) ? a.n - b.n : resultFor(a) === "Not in place" ? -1 : 1));
+  const firstHtml = first.length
+    ? "<ol>" + first.map((p) => {
+        const a = answers.get(p.n);
+        const items = (a.items || []).length;
+        return '<li><a href="#p-' + p.n + '"><span class="top">' + chip(a.result) + '<span class="ttl"><span class="mono">' + p.n + "</span> " + esc(p.title) + "</span></span><span>" + inline(a.found) + '</span><span class="meta">' + esc(p.area) + (items ? " · " + plural(items, "thing to look at", "things to look at") : "") + "</span></a></li>";
+      }).join("") + "</ol>"
+    : '<p class="empty">Nothing here needs attention.</p>';
+  const unrun = points.filter((p) => !answers.has(p.n));
+  const checkedCount = points.length - unrun.length;
+
+  out.push(
+    '<section class="summary" id="summary" aria-labelledby="summary-h">' +
+      '<h2 id="summary-h">Summary</h2>' +
+      "<p>" + plural(checkedCount, "point was", "points were") + " checked" + (notApplicable ? ", and " + plural(notApplicable, "point doesn't", "points don't") + " apply to this system" : "") + ". Each result counts once, under its area.</p>" +
+      tally +
+      '<div class="first"><h3>What to look at first</h3>' + firstHtml + "</div>" +
+      (unrun.length ? '<div class="first"><h3>' + UNRUN + '</h3><ul class="unrun-list">' + unrun.map((p) => '<li><a href="#p-' + p.n + '">' + p.n + " " + esc(p.title) + "</a></li>").join("") + "</ul></div>" : "") +
+    "</section>"
+  );
+
+  /* About this audit. */
+  out.push('<section class="about" id="about" aria-labelledby="about-h"><h2 id="about-h">About this audit</h2>' + ABOUT.map((p) => "<p>" + esc(p) + "</p>").join("") + "</section>");
+
+  /* Each area, then its points. */
+  function table(head, body) {
+    return '<div class="table-wrap"><table><thead><tr>' + head.map((h, i) => "<th" + (h.n ? ' class="n"' : "") + ">" + esc(h.t || h) + "</th>").join("") + "</tr></thead><tbody>" + body.join("") + "</tbody></table></div>";
+  }
+  const yesNo = (v) => (v === true ? '<span class="yes">Yes</span>' : v === false ? '<span class="no">No</span>' : '<span class="zero">–</span>');
+  function itemsTable(items) {
+    if (!items || !items.length) return "";
+    const sorted = items.slice().sort((x, y) => (y.count || 0) - (x.count || 0));
+    return '<div class="block"><p class="label">To look at</p>' + table(["What to look at", "What's wrong", { t: "How many", n: true }],
+      sorted.map((i) => "<tr><td>" + inline(i.name) + "</td><td>" + inline(i.note) + '</td><td class="n">' + (Number.isFinite(i.count) ? i.count : "–") + "</td></tr>")) + "</div>";
+  }
+  function kindBlock(a) {
+    const kind = a.kind;
+    let html = "";
+    if (kind === "breakdown" && (a.breakdown || []).length) {
+      html += '<div class="block"><p class="label">Breakdown</p>' + table(["Group", "What we found", "Meets the point"],
+        a.breakdown.map((r) => "<tr><td>" + inline(r.group) + "</td><td>" + inline(r.found) + "</td><td>" + yesNo(r.meets) + "</td></tr>")) + "</div>";
+    }
+    if (kind === "facts" && (a.facts || []).length) {
+      html += '<div class="block"><p class="label">What we found, fact by fact</p><ul class="factlist">' + a.facts.map((f) => "<li>" + inline(f.fact) + "</li>").join("") + "</ul></div>";
+    }
+    if (kind === "checklist" && (a.checklist || []).length) {
+      html += '<div class="block"><p class="label">Checklist</p>' + table(["What", "Written down or a check", "There", "Can fail", "Runs on its own"],
+        a.checklist.map((c) => "<tr><td>" + inline(c.what) + "</td><td>" + (c.check ? "A check" : "Written down") + "</td><td>" + yesNo(c.there) + "</td><td>" + (c.check ? yesNo(c.canFail) : '<span class="zero">–</span>') + "</td><td>" + (c.check ? yesNo(c.runsOnItsOwn) : '<span class="zero">–</span>') + "</td></tr>")) + "</div>";
+    }
+    html += itemsTable(a.items);
+    return html;
+  }
+  function engineers(a) {
+    const groups = [];
+    const items = (a.items || []).filter((i) => splitWhere(i.where).length);
+    if (items.length) groups.push(["Things to look at", items.flatMap((i) => splitWhere(i.where).map((w) => i.name + ": " + rel(w)))]);
+    const rows = [].concat(a.breakdown || [], a.facts || [], a.checklist || []).filter((r) => splitWhere(r.where).length);
+    if (rows.length) groups.push(["Evidence", rows.flatMap((r) => splitWhere(r.where).map((w) => rel(w)))]);
+    if ((a.shows || []).length) groups.push(["Files that show it holds", a.shows.map(rel)]);
+    if ((a.looked || []).length) groups.push(["Where we looked", a.looked.map(rel)]);
+    if ((a.unread || []).length) groups.push(["Files that couldn't be read", a.unread.map(rel)]);
+    if (!groups.length) return "";
+    return '<details><summary>For engineers: files and lines</summary><div class="paths">' +
+      groups.map((g) => "<div><h4>" + esc(g[0]) + "</h4><ul>" + g[1].map((x) => "<li>" + esc(x) + "</li>").join("") + "</ul></div>").join("") + "</div></details>";
+  }
+  function pointHtml(p) {
+    const a = answers.get(p.n);
+    const result = a ? a.result : UNRUN;
+    let html = '<article class="point" id="p-' + p.n + '" aria-labelledby="p-' + p.n + '-h"><div class="point-head"><span class="num">' + p.n + '</span><h3 id="p-' + p.n + '-h">' + esc(p.title) + "</h3>" + chip(result) + "</div>";
+    if (a) {
+      html += '<div class="block"><p class="label">What we found</p><p class="found">' + inline(a.found) + "</p></div>";
+      html += kindBlock(a);
+      if (a.recommendation && !["Met", "Doesn't apply"].includes(a.result)) html += '<div class="rec"><p class="label">Recommendation</p><p>' + inline(a.recommendation) + "</p></div>";
+    } else {
+      html += '<p class="empty">This point wasn\'t checked in this run.</p>';
+    }
+    html += '<div class="explain"><div><p class="label">What we look for</p>' + md(p.lookFor) + '</div><div><p class="label">Why it matters</p>' + md(p.why) + "</div></div>";
+    if (a && a.disagreed) html += '<p class="disagreed"><strong>Where the checking agents disagreed.</strong> ' + inline(a.disagreed) + "</p>";
+    if (a) html += engineers(a);
+    return html + "</article>";
+  }
+  byArea.forEach((g) => {
+    const id = "area-" + g.area.name.toLowerCase().replace(/\s+/g, "-");
+    out.push('<section class="area" id="' + id + '" aria-labelledby="' + id + '-h"><div class="area-head"><h2 id="' + id + '-h">' + esc(g.area.name) + '</h2><p class="what">' + esc(g.area.what) + "</p><p>" + esc(g.area.why) + "</p></div>" + g.points.map(pointHtml).join("") + "</section>");
+  });
+
+  /* The profile. */
+  if (profileMd) {
+    out.push('<section class="profile" id="profile-section"><details><summary>The system we looked at</summary><div class="md">' + md(profileMd) + "</div></details></section>");
+  }
+
+  document.getElementById("report").innerHTML = points.length ? out.join("") : '<p class="empty">This run has no audit points to show.</p>';
+
+  /* Contents. */
+  const toc = '<nav aria-label="Report contents"><div><a class="area-link" href="#summary">Summary</a></div><div><a class="area-link" href="#about">About this audit</a></div>' +
+    byArea.map((g) => {
+      const id = "area-" + g.area.name.toLowerCase().replace(/\s+/g, "-");
+      return '<div><h2><a class="area-link" href="#' + id + '">' + esc(g.area.name) + "</a></h2><ul>" +
+        g.points.map((p) => '<li><a href="#p-' + p.n + '"><span class="mono">' + p.n + '</span><span><span class="t">' + esc(p.title) + '</span><span class="r">' + esc(resultFor(p)) + "</span></span></a></li>").join("") + "</ul></div>";
+    }).join("") + "</nav>";
+  document.getElementById("toc").innerHTML = toc;
+})();
+</script>

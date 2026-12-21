@@ -4,6 +4,7 @@
     "allow": [
       "Workflow(ds-audit-run)",
       "Edit(/runs/**)",
+      "Bash(bash report/build.sh *)",
       "WebSearch",
       "WebFetch(domain:www.w3.org)",
       "WebFetch(domain:react-spectrum.adobe.com)",

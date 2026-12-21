@@ -91,4 +91,6 @@ Add the workflow's run ID from the tool result to `run.json` as `workflowRunId`.
 
 When the workflow returns, read each answer in `runs/<run name>/answers/`. For each point, in number order, show its number, title, result and the `found` sentence. A point with no answer file shows as Couldn't check.
 
+Then build the report: run `bash report/build.sh runs/<run name>`, which writes `runs/<run name>/report.html` and prints its path. Where this session has the Artifact tool, publish that file with it, titled "Design system audit" and the system's name, and give the person the link. The page stays private to them until they share it. Where it doesn't, say where `report.html` is, to open in a browser or send on.
+
 Say where the answers are. If any point shows as Couldn't check, offer to run just those points again, with the same args and only those numbers in `points`. If the workflow stopped before it finished, offer to resume it by calling the Workflow tool with the same name and args and `resumeFromRunId` set to the run ID in `run.json`.

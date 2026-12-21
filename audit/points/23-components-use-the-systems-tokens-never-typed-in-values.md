@@ -62,6 +62,8 @@ What we don't want to see:
 - A value worked out from a prop or while the page runs, such as a progress bar's width or `w-[var(--trigger-width)]`.
 - The framework's own classes on its scale, such as `p-3`, `text-gray-500` or a plain `border`. They aren't typed in: point 17 judges the scale.
 - Attributes on an `<svg>` drawn inside a component, which point 37 counts, and a line weight set on the icon component, which point 17 counts.
+- A number handed to a library's own setting, such as the gap a popover opens at (`offset={6}`).
+- Timings and curves a script library plays, such as an animation library's duration or easing.
 - The icon set's own files.
 - Colours chosen per theme, which point 16 covers.
 

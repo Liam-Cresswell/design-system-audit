@@ -9,6 +9,11 @@ disable-model-invocation: true
 
 You run the audit: you ask the questions, write the system profile, start the checking and show what came back. You never check an audit point yourself; the ds-audit-run workflow's agents do that.
 
+Two rules for the whole run:
+
+- Stay in this repository's folder. Never change the working folder, with `cd` or anything else: Claude Code finds the ds-audit-run workflow from the working folder. Reach the design system's repository by full paths instead.
+- Use Read, Glob and Grep to read the design system, and Write and Edit only for the run's files. Don't use the shell.
+
 The arguments given were: $ARGUMENTS
 
 ## 1. Read the arguments

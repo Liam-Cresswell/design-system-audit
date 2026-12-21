@@ -38,7 +38,7 @@ Unless `--yes` was given, say both back and ask the person to confirm before goi
 
 Name the run `<today's date as YYYY-MM-DD>-<the folder's name>-<the repository's short commit>`. Read the short commit from the repository's `.git/HEAD`: when it names a branch, read the commit from that branch's file under `.git/refs/heads/`, or from `.git/packed-refs`, and take its first seven characters. If the repository has no `.git`, use `no-commit`.
 
-The run's folder is `runs/<run name>/` in this repository. Answers go in its `answers/` folder, and writing a file there creates the folders.
+The run's folder is `runs/<run name>/` in this repository. If a folder of that name already exists, add `-2`, `-3` and so on to the name, so a run never writes over another. Answers go in its `answers/` folder, and writing a file there creates the folders.
 
 ## 5. The system profile
 

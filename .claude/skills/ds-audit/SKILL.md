@@ -12,7 +12,8 @@ You run the audit: you ask the questions, write the system profile, start the ch
 Two rules for the whole run:
 
 - Stay in this repository's folder. Never change the working folder, with `cd` or anything else: Claude Code finds the ds-audit-run workflow from the working folder. Reach the design system's repository by full paths instead.
-- Use Read, Glob and Grep to read the design system, and Write and Edit only for the run's files. Don't use the shell.
+- Read and search the design system with Read, and with Glob and Grep where this session has them. Where it doesn't, list and search with read-only shell commands only, such as `ls`, `find`, `grep`, `rg`, `wc` and `head`. Never run anything that changes a file, installs or builds. Write and Edit only the run's own files.
+- Write every run's profile afresh from the code. Never copy an earlier run's profile, even for the same commit.
 
 The arguments given were: $ARGUMENTS
 
